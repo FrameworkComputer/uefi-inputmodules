@@ -58,169 +58,152 @@ pub struct ImagePlusMeta<'a> {
 
 impl ImagePlusMeta<'_> {
     pub fn draw(&self, buffer: &mut Buffer) {
-        let image_raw = ImageRaw::<Rgb888>::new(self.data, self.width);
-        let image = Image::new(&image_raw, self.pos);
-        image.draw(buffer).unwrap();
+        self.draw_pos(buffer, self.pos);
     }
 
     // Draw at a different position
     pub fn draw_pos(&self, buffer: &mut Buffer, pos: Point) {
+        // A missing or malformed image is skipped, the screen is drawn without it
+        let row = self.width as usize * 3;
+        if self.data.is_empty() || row == 0 || self.data.len() % row != 0 {
+            return;
+        }
         let image_raw = ImageRaw::<Rgb888>::new(self.data, self.width);
         let image = Image::new(&image_raw, pos);
         image.draw(buffer).unwrap();
     }
 }
 
+/// Decode an embedded RGB888 PNG. Never panics: this runs on the boot path.
+/// On failure the image is empty, and `ImagePlusMeta::draw` skips it.
+fn decode_png(png: &[u8]) -> Vec<u8> {
+    match PngDecoder::new(png).decode() {
+        Ok(DecodingResult::U8(bytes)) => bytes,
+        Ok(_) => {
+            error!("PNG is not 8 bits per channel, skipping it");
+            Vec::new()
+        }
+        Err(err) => {
+            error!("Failed to decode PNG, skipping it: {:?}", err);
+            Vec::new()
+        }
+    }
+}
+
 impl StateBitmaps {
     pub fn bare(&mut self) -> ImagePlusMeta {
         if self.bare.is_none() {
-            let png = include_bytes!("../resources/framework12/assembled-open.png");
-            let mut decoder = PngDecoder::new(png);
-            let DecodingResult::U8(image_bytes) = decoder.decode().unwrap() else {
-                panic!("Failed to decode PNG")
-            };
-            self.bare = Some(image_bytes);
+            self.bare = Some(decode_png(include_bytes!(
+                "../resources/framework12/assembled-open.png"
+            )));
         }
 
         ImagePlusMeta {
-            // Guaranteed to be set above
-            data: self.bare.as_ref().unwrap(),
+            data: self.bare.as_deref().unwrap_or(&[]),
             width: 1000,
             pos: Point { x: 500, y: 50 },
         }
     }
     pub fn audio_highlight(&mut self) -> ImagePlusMeta {
         if self.audio_highlight.is_none() {
-            let png = include_bytes!("../resources/framework12/audio-highlight.png");
-            let mut decoder = PngDecoder::new(png);
-            let DecodingResult::U8(image_bytes) = decoder.decode().unwrap() else {
-                panic!("Failed to decode PNG")
-            };
-            self.audio_highlight = Some(image_bytes);
+            self.audio_highlight = Some(decode_png(include_bytes!(
+                "../resources/framework12/audio-highlight.png"
+            )));
         }
 
         ImagePlusMeta {
-            // Guaranteed to be set above
-            data: self.audio_highlight.as_ref().unwrap(),
+            data: self.audio_highlight.as_deref().unwrap_or(&[]),
             width: 152,
             pos: Point { x: 509, y: 557 },
         }
     }
     pub fn battery_top_highlight(&mut self) -> ImagePlusMeta {
         if self.battery_top_highlight.is_none() {
-            let png = include_bytes!("../resources/framework12/battery-top-highlight.png");
-            let mut decoder = PngDecoder::new(png);
-            let DecodingResult::U8(image_bytes) = decoder.decode().unwrap() else {
-                panic!("Failed to decode PNG")
-            };
-            self.battery_top_highlight = Some(image_bytes);
+            self.battery_top_highlight = Some(decode_png(include_bytes!(
+                "../resources/framework12/battery-top-highlight.png"
+            )));
         }
 
         ImagePlusMeta {
-            // Guaranteed to be set above
-            data: self.battery_top_highlight.as_ref().unwrap(),
+            data: self.battery_top_highlight.as_deref().unwrap_or(&[]),
             width: 182,
             pos: Point { x: 765, y: 570 },
         }
     }
     pub fn battery_bottom_highlight(&mut self) -> ImagePlusMeta {
         if self.battery_bottom_highlight.is_none() {
-            let png = include_bytes!("../resources/framework12/battery-bottom-highlight.png");
-            let mut decoder = PngDecoder::new(png);
-            let DecodingResult::U8(image_bytes) = decoder.decode().unwrap() else {
-                panic!("Failed to decode PNG")
-            };
-            self.battery_bottom_highlight = Some(image_bytes);
+            self.battery_bottom_highlight = Some(decode_png(include_bytes!(
+                "../resources/framework12/battery-bottom-highlight.png"
+            )));
         }
 
         ImagePlusMeta {
-            // Guaranteed to be set above
-            data: self.battery_bottom_highlight.as_ref().unwrap(),
+            data: self.battery_bottom_highlight.as_deref().unwrap_or(&[]),
             width: 774,
             pos: Point { x: 613, y: 633 },
         }
     }
     pub fn fan_highlight(&mut self) -> ImagePlusMeta {
         if self.fan_highlight.is_none() {
-            let png = include_bytes!("../resources/framework12/fan-highlight.png");
-            let mut decoder = PngDecoder::new(png);
-            let DecodingResult::U8(image_bytes) = decoder.decode().unwrap() else {
-                panic!("Failed to decode PNG")
-            };
-            self.fan_highlight = Some(image_bytes);
+            self.fan_highlight = Some(decode_png(include_bytes!(
+                "../resources/framework12/fan-highlight.png"
+            )));
         }
 
         ImagePlusMeta {
-            // Guaranteed to be set above
-            data: self.fan_highlight.as_ref().unwrap(),
+            data: self.fan_highlight.as_deref().unwrap_or(&[]),
             width: 261,
             pos: Point { x: 686, y: 292 },
         }
     }
     pub fn pogo_highlight(&mut self) -> ImagePlusMeta {
         if self.pogo_highlight.is_none() {
-            let png = include_bytes!("../resources/framework12/pogo-highlight.png");
-            let mut decoder = PngDecoder::new(png);
-            let DecodingResult::U8(image_bytes) = decoder.decode().unwrap() else {
-                panic!("Failed to decode PNG")
-            };
-            self.pogo_highlight = Some(image_bytes);
+            self.pogo_highlight = Some(decode_png(include_bytes!(
+                "../resources/framework12/pogo-highlight.png"
+            )));
         }
 
         ImagePlusMeta {
-            // Guaranteed to be set above
-            data: self.pogo_highlight.as_ref().unwrap(),
+            data: self.pogo_highlight.as_deref().unwrap_or(&[]),
             width: 199,
             pos: Point { x: 944, y: 595 },
         }
     }
     pub fn pwrbtn_highlight(&mut self) -> ImagePlusMeta {
         if self.pwrbtn_highlight.is_none() {
-            let png = include_bytes!("../resources/framework12/powerbutton-highlight.png");
-            let mut decoder = PngDecoder::new(png);
-            let DecodingResult::U8(image_bytes) = decoder.decode().unwrap() else {
-                panic!("Failed to decode PNG")
-            };
-            self.pwrbtn_highlight = Some(image_bytes);
+            self.pwrbtn_highlight = Some(decode_png(include_bytes!(
+                "../resources/framework12/powerbutton-highlight.png"
+            )));
         }
 
         ImagePlusMeta {
-            // Guaranteed to be set above
-            data: self.pwrbtn_highlight.as_ref().unwrap(),
+            data: self.pwrbtn_highlight.as_deref().unwrap_or(&[]),
             width: 138,
             pos: Point { x: 1341, y: 556 },
         }
     }
     pub fn switch_highlight(&mut self) -> ImagePlusMeta {
         if self.switch_highlight.is_none() {
-            let png = include_bytes!("../resources/framework12/switch-highlight.png");
-            let mut decoder = PngDecoder::new(png);
-            let DecodingResult::U8(image_bytes) = decoder.decode().unwrap() else {
-                panic!("Failed to decode PNG")
-            };
-            self.switch_highlight = Some(image_bytes);
+            self.switch_highlight = Some(decode_png(include_bytes!(
+                "../resources/framework12/switch-highlight.png"
+            )));
         }
 
         ImagePlusMeta {
-            // Guaranteed to be set above
-            data: self.switch_highlight.as_ref().unwrap(),
+            data: self.switch_highlight.as_deref().unwrap_or(&[]),
             width: 24,
             pos: Point { x: 1319, y: 539 },
         }
     }
     pub fn flap_highlight(&mut self) -> ImagePlusMeta {
         if self.flap_highlight.is_none() {
-            let png = include_bytes!("../resources/framework12/flap-highlight.png");
-            let mut decoder = PngDecoder::new(png);
-            let DecodingResult::U8(image_bytes) = decoder.decode().unwrap() else {
-                panic!("Failed to decode PNG")
-            };
-            self.flap_highlight = Some(image_bytes);
+            self.flap_highlight = Some(decode_png(include_bytes!(
+                "../resources/framework12/flap-highlight.png"
+            )));
         }
 
         ImagePlusMeta {
-            // Guaranteed to be set above
-            data: self.flap_highlight.as_ref().unwrap(),
+            data: self.flap_highlight.as_deref().unwrap_or(&[]),
             width: 263,
             pos: Point { x: 962, y: 472 },
         }
