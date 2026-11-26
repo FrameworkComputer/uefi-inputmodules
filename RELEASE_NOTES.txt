@@ -1,7 +1,7 @@
 ## 0.3.18
 Unsigned binary SHA256: TBD
 Authenticode SHA256:    TBD
-Unsigned Size:          TBD
+Unsigned Size:          900KB
 
 * fw16: Match Lotus PD1/PD2 version 0.0.22
 
