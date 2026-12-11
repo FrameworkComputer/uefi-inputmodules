@@ -1,7 +1,15 @@
+## 0.3.18
+Unsigned binary SHA256: TBD
+Authenticode SHA256:    TBD
+Unsigned Size:          900KB
+
+* fw16: Match Lotus PD1/PD2 version 0.0.22
+
 ## 0.3.17
 
 Unsigned binary SHA256: TBD
-Authenticode SHA256:    TBD
+Unsigned binary SHA256: E947E2D37F21D50243882E53719768FB32E81A0050F50CBA767595DD86B74535
+Authenticode SHA256: 31EF4E2B67B0F8ED1ACC77035A7FEFA06F7413724F232138CE4C9E5E2E8D28AC
 Unsigned Size:          894KB
 
 * fw16: Match on dGPU PD 0.0.23

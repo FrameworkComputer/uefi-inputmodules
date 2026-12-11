@@ -53,14 +53,14 @@ pub const LOTUS_PD1_VER: AppVersion = AppVersion {
     application: Application::Notebook,
     major: 0,
     minor: 0,
-    circuit: 0x21,
+    circuit: 0x22,
 };
 
 pub const LOTUS_PD2_VER: AppVersion = AppVersion {
     application: Application::Notebook,
     major: 0,
     minor: 0,
-    circuit: 0x21,
+    circuit: 0x22,
 };
 
 pub const TULIP_PD1_VER: AppVersion = AppVersion {

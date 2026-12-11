@@ -78,7 +78,7 @@
           in
           rustPlatform.buildRustPackage {
             pname = "inputmodules";
-            version = "0.3.17";
+            version = "0.3.18";
 
             src = buildSrc;
 
