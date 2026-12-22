@@ -31,8 +31,8 @@ Framework Laptop 16 BIOS will ship with this app embedded.
 To run a modified version, build it, as below, or download a release binary.
 
 It can be started on the shell, just by starting the executable.
-For debugging, providing any commandline arguments displays the inputmodule
-status on the commandline:
+For debugging, providing any other commandline argument displays the tool
+version and the inputmodule status on the commandline:
 
 ```
 # Launch GUI
@@ -42,39 +42,61 @@ Shell> fs0:inputmodules.efi gui
 # Launch GUI even if everything is okay
 Shell> fs0:inputmodules.efi force
 
+# Print GOP (graphics output) debugging info
+Shell> fs0:inputmodules.efi gop
+
 # Show debug
 Shell> fs0:inputmodules.efi info
-Input Deck State: On
-Touchpad present: true
-Positions:
-  Pos 0: KeyboardA
-  Pos 1: Disconnected
-  Pos 2: Disconnected
-  Pos 3: KeyboardB
-  Pos 4: Disconnected
+Provide Parameter: 'gui' to launch UI and show issues
+Provide Parameter: 'force' to launch UI even if everything is ok
+Provide Parameter: 'gop' to print GOP debugging info
+
+Tool Version Information
+  Version:     0.3.18
+  [...]
+
+Input Module Status:
+  Input Deck State: On
+  Hubboard present: true
+  Touchpad present: true
+  Positions:
+    Pos 0: KeyboardA
+    Pos 1: Disconnected
+    Pos 2: Disconnected
+    Pos 3: KeyboardB
+    Pos 4: Disconnected
+  Firmware Versions
+    [...]
+BIOS Settings
+  Standalone Mode Enabled: false
+  Inputmodule Setting:     Some(RequireModules)
 ```
 
-Once in the GUI you can use ESC to quit.
+Once in the GUI you can use these keys:
+
+- ESC: Quit and continue booting
+- F12: Reboot into the BIOS setup menu
+- ?: Toggle verbose debug information
 
 ## Building
 
 Pre-requisites:
 
-- [Rustup](https://rustup.rs/) (MSRV: 1.61)
+- [Rustup](https://rustup.rs/) (MSRV: 1.89)
 
 Build:
 
 ```
 # Build debug version
 > make
--rwxrwxr-x 2 zoid zoid 695K May  2 11:48 target/x86_64-unknown-uefi/debug/uefi-qmk-hid.efi
+-rwxrwxr-x 2 zoid zoid 695K May  2 11:48 target/x86_64-unknown-uefi/debug/inputmodules.efi
 
 # Build release version
 > make release
--rwxrwxr-x 2 zoid zoid 426K May  2 11:49 target/x86_64-unknown-uefi/release/uefi-qmk-hid.efi
+-rwxrwxr-x 2 zoid zoid 426K May  2 11:49 target/x86_64-unknown-uefi/release/inputmodules.efi
 
 # Copy executable to UEFI System Partition (ESP)
-cp target/x86_64-unknown-uefi/debug/uefi-qmk-hid.efi /boot/efi
+cp target/x86_64-unknown-uefi/debug/inputmodules.efi /boot/efi
 
 # Make sure to also put a UEFI shell at /boot/efi/EFI/BOOT/BOOTX64.efi
 # Or put it somewhere else on the ESP and add a bootloader entry for it
@@ -138,7 +160,7 @@ To test in QEMU build the QEMU version and run it.
 Pre-reqs:
 
 - QEMU
-- Need to put `OVMF_CODE.fd` and `OVMF_VARS.fd` in the root folder (if it doesn't work automatically).
+- Need to put `OVMF_CODE.fd` and `OVMF_VARS.fd` in the `ovmf/` folder (if it doesn't work automatically).
 
 ```sh
 # Debug version
@@ -148,8 +170,8 @@ make qemu && make run
 make qemu-release && make run TARGET=release
 ```
 
-You can cycle through different amounts of population by pressing the numbers 0
-through 5. ESC quits the app.
+Without an EC the app uses mock data, which you can change with the keys listed
+in [QEMU Special Keys](#qemu-special-keys). ESC quits the app.
 
 ###### Running in native Framework Laptop 16 resolution
 
@@ -200,6 +222,20 @@ Controls:
 - B: Device diagnostics complete toggle
 
 Finish everything: L, V, E, H, 7, P, B
+
+## Code Structure
+
+- `src/main.rs` - Entry point, shell argument parsing
+- `src/app.rs` - UI loop shared by all platforms (power button, ESC, F12, `?`)
+- `src/ui.rs`, `src/buffer.rs` - Drawing primitives and framebuffer
+- `src/util.rs` - Generic UEFI helpers (GOP, input, OS indications)
+- `src/ec_comm.rs` - EC commands shared by all platforms
+- `src/platform/mod.rs` - The `Platform` trait
+- `src/platform/laptop16/` - Framework Laptop 16 implementation (state machine,
+  drawing, EC commands, BIOS settings, mock data)
+
+To add a new platform, create `src/platform/<name>/mod.rs` with a type that
+implements `Platform` and point `platform::Current` at it.
 
 ## Security Design
 
