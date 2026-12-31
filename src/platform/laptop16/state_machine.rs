@@ -220,7 +220,7 @@ impl State {
         let mut pd3_ver = None;
         let versions = ec.as_ref().and_then(|x| power::read_pd_version(x).ok());
         if let Some(MainPdVersions::Many(versions)) = versions {
-            if let Some(SmbiosPlatform::Framework16Amd7080) = get_platform() {
+            if let Some(SmbiosPlatform::Laptop16Amd7080) = get_platform() {
                 if let Some(ver) = versions.get(0) {
                     pd1_ver = Some(ver.app);
                     if ver.app != LOTUS_PD1_VER {

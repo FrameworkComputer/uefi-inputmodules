@@ -31,6 +31,15 @@ pub fn console_available() -> bool {
     }
 }
 
+/// Are boot services still available?
+pub fn boot_services_available() -> bool {
+    match uefi::table::system_table_raw() {
+        // SAFETY: The pointer is valid while the app runs.
+        Some(st) => unsafe { !st.as_ref().boot_services.is_null() },
+        None => false,
+    }
+}
+
 pub fn print_gop_info() -> Option<()> {
     let gop_handles = if let Ok(gop_handles) =
         boot::locate_handle_buffer(SearchType::ByProtocol(&GraphicsOutput::GUID))

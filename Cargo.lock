@@ -462,8 +462,7 @@ dependencies = [
 [[package]]
 name = "framework_lib"
 version = "0.6.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "64d6233cb19fc42103c38e179ac2f379921b823912f5f07a9a3ea30a01260734"
+source = "git+https://github.com/FrameworkComputer/framework-system?rev=4dfc04c#4dfc04c1e2b432e5a14720a1b177628d32cb619f"
 dependencies = [
  "built",
  "clap",
@@ -478,7 +477,6 @@ dependencies = [
  "libc",
  "log",
  "nix",
- "no-std-compat",
  "num",
  "num-derive",
  "num-traits",
@@ -836,12 +834,6 @@ dependencies = [
  "cfg_aliases",
  "libc",
 ]
-
-[[package]]
-name = "no-std-compat"
-version = "0.4.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b93853da6d84c2e3c7d730d6473e8817692dd89be387eb01b94d7f108ecb5b8c"
 
 [[package]]
 name = "num"
