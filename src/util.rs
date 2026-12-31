@@ -16,6 +16,21 @@ use crate::buffer::Buffer;
 const EFI_OS_INDICATIONS_BOOT_TO_FW_UI: u64 = 0x0000000000000001;
 const EFI_GLOBAL_VARIABLE_GUID: uefi::Guid = guid!("8be4df61-93ca-11d2-aa0d-00e098032b8c");
 
+/// Is there a console (`ConOut`) to print to?
+///
+/// `println!` and logger setup panic without one. The BIOS runs the app as a
+/// DXE driver, possibly before the console is set up.
+pub fn console_available() -> bool {
+    match uefi::table::system_table_raw() {
+        // SAFETY: The pointer is valid while the app runs.
+        Some(st) => unsafe {
+            let st = st.as_ref();
+            !st.boot_services.is_null() && !st.stdout.is_null()
+        },
+        None => false,
+    }
+}
+
 pub fn print_gop_info() -> Option<()> {
     let gop_handles = if let Ok(gop_handles) =
         boot::locate_handle_buffer(SearchType::ByProtocol(&GraphicsOutput::GUID))

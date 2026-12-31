@@ -50,7 +50,13 @@ pub unsafe extern "C" fn wcslen(s: *const u16) -> usize {
 
 #[entry]
 fn main() -> Status {
-    uefi::helpers::init().unwrap();
+    // The logger writes to the console. The BIOS runs the app as a DXE driver,
+    // possibly before the console exists. Initializing the logger then panics,
+    // and so does the panic handler's println!, until the stack overflows and
+    // the system hangs in POST. Without a console, logging is a no-op.
+    if util::console_available() {
+        uefi::helpers::init().unwrap();
+    }
 
     // Only error prints in release build
     #[cfg(not(debug_assertions))]
