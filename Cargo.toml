@@ -31,14 +31,19 @@ default-features = false
 
 [dependencies.framework_lib]
 #path = "/home/zoid/clone/framework-system/framework_lib"
-version = "0.6.7"
+# Until a release has FrameworkComputer/framework-system#425, which stops
+# framework_lib from defining the panic handler.
+git = "https://github.com/FrameworkComputer/framework-system"
+rev = "4dfc04c"
 default-features = false
 
 [target.'cfg(target_os = "uefi")'.dependencies]
-uefi = { version = "0.41", features = ["alloc", "global_allocator", "logger", "panic_handler"] }
+# No panic_handler: the app has its own, see src/panic.rs
+uefi = { version = "0.41", features = ["alloc", "global_allocator", "logger"] }
 
 [target.'cfg(target_os = "uefi")'.dependencies.framework_lib]
-version = "0.6.7"
+git = "https://github.com/FrameworkComputer/framework-system"
+rev = "4dfc04c"
 default-features = false
 features = ["uefi"]
 

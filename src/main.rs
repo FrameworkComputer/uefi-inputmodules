@@ -22,6 +22,7 @@ use platform::Platform;
 mod app;
 mod buffer;
 mod ec_comm;
+mod panic;
 mod platform;
 mod sleep;
 mod uefi_usb;
