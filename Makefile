@@ -1,4 +1,4 @@
-.PHONY: run clean
+.PHONY: run clean dxe-test
 TARGET:=debug
 SOURCES=Cargo.toml $(shell find src resources -type f)
 
@@ -61,3 +61,7 @@ run: ovmf/OVMF_CODE.fd ovmf/OVMF_VARS.fd target/x86_64-unknown-uefi/$(TARGET)/in
     -drive if=pflash,format=raw,readonly=on,file=ovmf/OVMF_CODE.fd \
     -drive if=pflash,format=raw,readonly=off,file=ovmf/OVMF_VARS.fd \
     -drive format=raw,file=fat:rw:esp
+
+# Run the release build like the BIOS does: as a DXE driver, without a console
+dxe-test: target/x86_64-unknown-uefi/release/inputmodules.efi
+	scripts/dxe-test.sh $<

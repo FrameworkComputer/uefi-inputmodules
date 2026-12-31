@@ -43,6 +43,21 @@ jobs:
         echo "SHA256 Authenticode"
         authenticode-tool info target/x86_64-unknown-uefi/release/inputmodules.efi
 
+  dxe-test:
+    name: Run like the BIOS does (QEMU)
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v6
+
+    - name: Setup Rust toolchain
+      run: rustup show
+
+    - name: Install QEMU and OVMF
+      run: sudo apt-get update && sudo apt-get install -y qemu-system-x86 ovmf
+
+    - name: Run without a console
+      run: make dxe-test
+
   lints:
     name: Lints
     runs-on: ubuntu-24.04

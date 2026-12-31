@@ -7,3 +7,4 @@ debug.log
 
 # Nix
 result*
+/dxe-test/target

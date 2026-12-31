@@ -1,0 +1,16 @@
+[package]
+name = "dxe-test"
+version = "0.1.0"
+edition = "2021"
+license = "BSD-3-Clause"
+publish = false
+
+[dependencies]
+uefi = { version = "0.41", features = ["alloc", "global_allocator", "panic_handler"] }
+uefi-raw = "0.17"
+
+[profile.release]
+panic = "abort"
+
+[profile.dev]
+panic = "abort"

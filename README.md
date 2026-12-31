@@ -187,6 +187,32 @@ Upon saving and rebooting, QEMU should launch in that resolution. Most likely
 it will not fit on your screen, so you'll have to make it smaller from the
 window menu: "View" -> "Zoom Out".
 
+###### Testing it the way the BIOS runs it
+
+The BIOS doesn't start the app from a shell. It embeds it as a DXE driver,
+which runs before the console is set up: there's no ConIn, ConOut or StdErr,
+and no shell parameters. Anything that prints there, including `uefi`'s logger
+and panic handler, crashes, and the system hangs in POST. A shell always has a
+console, so `make run` doesn't catch this.
+
+`make dxe-test` builds the release version and runs it in QEMU in the same
+environment, with the OVMF from your distribution. A small boot app
+([dxe-test](dxe-test/src/main.rs)) loads `inputmodules.efi` and starts it with
+a system table without console. It also installs the BIOS's OEM variable
+protocol with settings that make the app exit early, as it does when nothing is
+wrong, since QEMU has no EC.
+
+```sh
+make dxe-test
+# Or test any build, such as a CI artifact
+scripts/dxe-test.sh path/to/inputmodules.efi
+```
+
+It prints `dxe-test: PASS` and exits 0 if the app returned, or
+`dxe-test: FAIL` and exits 1 if it crashed or hung. Needs `qemu-system-x86_64`
+and OVMF (`edk2-ovmf` on Fedora, `ovmf` on Debian/Ubuntu). If OVMF isn't found,
+set `OVMF_CODE`, and `OVMF_VARS` if its name doesn't match.
+
 ## Behavior and Design Guidelines
 
 - Basics
